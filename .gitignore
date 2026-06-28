@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# Daten (lokal, nicht committen)
+data/
+frontend/build/
+frontend/.svelte-kit/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+dist/
+*.egg-info/
+
+# Node
+node_modules/
+frontend/node_modules/
+
+# macOS
+.DS_Store
