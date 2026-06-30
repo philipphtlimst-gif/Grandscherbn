@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     home_lon: float = 10.7394
     openweather_api_key: str = ""
 
+    # iCloud CalDAV (Kalender + Erinnerungen)
+    icloud_username: str = ""
+    icloud_app_password: str = ""
+
     # E-Mail
     email_imap_host: str = "imap.mail.me.com"
     email_imap_port: int = 993

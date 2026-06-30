@@ -55,28 +55,25 @@ class NewEvent(BaseModel):
 
 @router.post("")
 async def add_event(req: NewEvent, db: Session = Depends(get_db)):
-    """Fügt einen Termin über AppleScript in den Apple Calendar ein."""
-    from backend.utils.applescript import run
+    """Fügt einen Termin via iCloud CalDAV ein."""
+    from backend.connectors.apple_calendar import AppleCalendarConnector
     import hashlib
 
     start_dt = datetime.fromisoformat(req.start)
     end_dt = datetime.fromisoformat(req.end)
 
-    # AppleScript Date-Format
-    def fmt(dt: datetime) -> str:
-        return dt.strftime("%d.%m.%Y %H:%M:%S")
+    connector = AppleCalendarConnector()
+    ok = connector.add_event(
+        title=req.title,
+        start=start_dt,
+        end=end_dt,
+        calendar_name=req.calendar_name,
+        location=req.location,
+        notes=req.notes,
+    )
 
-    script = f"""
-tell application "Calendar"
-    tell calendar "{req.calendar_name}"
-        make new event with properties {{summary:"{req.title}", start date:date "{fmt(start_dt)}", end date:date "{fmt(end_dt)}", location:"{req.location}", description:"{req.notes}"}}
-    end tell
-end tell
-"""
-    try:
-        run(script)
-    except Exception as e:
-        return {"ok": False, "error": str(e)}
+    if not ok:
+        return {"ok": False, "error": "CalDAV-Fehler: Termin konnte nicht erstellt werden (iCloud-Zugangsdaten prüfen)"}
 
     uid = hashlib.sha1(f"{req.title}{req.start}".encode()).hexdigest()
     db.add(CalendarEvent(
